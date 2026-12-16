@@ -2,6 +2,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 from scipy.spatial import cKDTree
 from numba import njit
+from matplotlib import animation
 
 # ---------- Classses ------------
 
@@ -192,6 +193,26 @@ class FluidSimulator():
         else:
             self.boundary_positions = np.vstack([self.boundary_positions, new_boundaries])
         return new_boundaries
+
+def animate_simulation(saved_positions, boundary_positions, fps=30):
+    fig, ax = plt.subplots()
+
+    fluid_scatter = ax.scatter([], [], s=3)
+    boundary_scatter = ax.scatter(boundary_positions[:, 0], boundary_positions[:, 1])
+
+    def animate(frame):
+        fluid_scatter.set_offsets(saved_positions[frame][:, :2])
+        return fluid_scatter, boundary_scatter
+
+    ani = animation.FuncAnimation(
+        fig,
+        animate,
+        frames=len(saved_positions),
+        interval=1000/fps,
+        blit=True
+    )
+
+    return fig, ax, ani
 
 class NeighborList:
 
